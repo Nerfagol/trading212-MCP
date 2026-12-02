@@ -85,7 +85,8 @@ does not display their contents.
 
 The tunnel image is assembled locally from the official `tunnel-client` binary
 and a maintained Alpine base. Both upstream images are pinned by multi-platform
-digest in `deploy/qnap/tunnel/Dockerfile`. Only the official binary is copied;
+digest in `deploy/qnap/tunnel/Dockerfile`. The build requires patched OpenSSL
+libraries from Alpine. Only the official binary is copied;
 the optional `cloudflared` helper is excluded because this deployment uses direct
 OpenAI control-plane polling. Existing tunnel IDs and file-based keys are reused.
 CI builds and scans this image on amd64 and ARM64, failing on every HIGH/CRITICAL

@@ -100,12 +100,13 @@ See [dependency maintenance](development.md#security-review) for regeneration
 and local audit commands. A passing scan describes the checked versions and
 advisory database at that time; updates still require fresh checks.
 
-The builder and runtime use the supported official Python 3.12 Alpine 3.24 base.
-This removes unused Debian util-linux, ACL, systemd and Perl packages that carried
-the inherited advisories; Alpine supplies its own maintained runtime libraries.
+The builder and runtime use the supported official Python 3.15 Alpine 3.24 base.
+Both stages require patched Kerberos and OpenSSL libraries from Alpine.
 Both stages use the same libc family. Runtime Python dependencies require hashed
 binary wheels, so an incompatible native dependency fails the build rather than
 silently compiling an unreviewed source distribution.
+The runtime build removes pip and its `ensurepip` bootstrap copy after
+installation, which also removes pip's vendored packages from the running image.
 
 The MCP image and Compose project use:
 
