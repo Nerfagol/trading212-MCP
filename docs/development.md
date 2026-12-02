@@ -146,7 +146,8 @@ Build the runtime container:
 docker build --pull -t trading212-mcp:local .
 ```
 
-Both stages use the official `python:3.12-alpine3.24` image. Alpine uses musl
+Both stages use the official `python:3.15-alpine3.24` image. Alpine uses musl
 instead of glibc, so runtime native dependencies must provide compatible binary
-wheels. The runtime retains UID/GID 10001, the healthcheck, and the existing
-container restrictions. No compiler or development tooling is installed there.
+wheels. The runtime build checks the installed dependencies with `pip check`
+and then removes pip and its `ensurepip` bootstrap copy. The runtime uses
+UID/GID 10001 and includes the container healthcheck.

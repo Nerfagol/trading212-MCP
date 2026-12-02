@@ -7,8 +7,8 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /build
-# The Python base can lag Alpine security updates. Fail closed below the fix.
-RUN apk add --no-cache 'krb5-libs>=1.22.3-r0'
+# The Python base can lag Alpine security updates. Require the fixed libraries.
+RUN apk add --no-cache 'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
 COPY pyproject.toml README.md ./
 COPY requirements.txt requirements-build.txt ./
 COPY src ./src
@@ -36,16 +36,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
-RUN apk add --no-cache 'krb5-libs>=1.22.3-r0' \
+RUN apk add --no-cache 'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
 
 COPY --from=builder /wheels /wheels
 COPY --from=builder /build/requirements.txt /tmp/requirements.txt
+# Remove pip and its ensurepip bootstrap copy after installing the locked wheels.
 RUN python -m pip install --no-index --find-links=/wheels --require-hashes \
        -r /tmp/requirements.txt \
     && python -m pip install --no-index --no-deps --find-links=/wheels trading212-mcp \
-    && rm -rf /wheels /tmp/requirements.txt
+    && python -m pip check \
+    && python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python*/ensurepip /wheels /tmp/requirements.txt
 
 USER 10001:10001
 EXPOSE 8000
