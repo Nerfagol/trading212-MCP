@@ -140,7 +140,8 @@ def test_public_deployment_files_do_not_contain_live_nas_address() -> None:
 
 def _copy_deployment_tree(tmp_path: Path) -> Path:
     project = tmp_path / "project"
-    shutil.copytree(QNAP, project / "deploy" / "qnap")
+    for directory in ("qnap", "docker", "nas", "tunnel"):
+        shutil.copytree(ROOT / "deploy" / directory, project / "deploy" / directory)
     shutil.copy(ROOT / "docker-compose.yml", project / "docker-compose.yml")
     return project
 
@@ -636,3 +637,27 @@ def test_security_guide_includes_the_private_tunnel_route() -> None:
         "Trading 212 Public API",
     ):
         assert component in security
+
+
+@pytest.mark.parametrize("module", ["nas/check-mtls.sh", "docker/compose.sh", "tunnel/compose.sh"])
+def test_partial_kit_aborts_before_compose(tmp_path: Path, module: str) -> None:
+    project = _copy_deployment_tree(tmp_path)
+    (project / "deploy" / module).unlink()
+    (project / ".env").write_text("configured\n")
+    docker, log = _fake_docker(tmp_path)
+    result = subprocess.run(
+        ["sh", str(project / "deploy/qnap/deploy.sh"), "mcp"],
+        env=os.environ | {"DOCKER_BIN": str(docker), "DOCKER_LOG": str(log)},
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert module in result.stderr
+    assert not log.exists()
+
+
+def test_synthetic_cash_example_matches_documentation() -> None:
+    example = json.loads((ROOT / "examples/cash.json").read_text())
+    markdown = (ROOT / "docs/examples.md").read_text()
+    assert example == json.loads(markdown.split("```json\n", 1)[1].split("```", 1)[0])
+    assert set(example) == {"currency", "availableToTrade", "reservedForOrders", "inPies"}
