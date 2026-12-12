@@ -1,5 +1,7 @@
 # QNAP Deployment Kit
 
+Update the complete source tree, including all of `deploy/`. The commands below load shared modules outside `deploy/qnap/`. Keep existing credentials, certificates and storage settings in place.
+
 This directory contains sanitized operations for the Trading 212 read-only MCP
 server and optional OpenAI Secure MCP Tunnel. It contains no credentials,
 tunnel identity, deployed NAS address, or financial data.
