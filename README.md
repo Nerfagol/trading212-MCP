@@ -49,11 +49,14 @@ Start with Demo credentials before connecting a Live account.
 
 ## 🚀 Choose your deployment
 
-| Route | Access |
+| Environment | Start here |
 | --- | --- |
-| Local Docker | Loopback only |
-| [QNAP](docs/qnap-deployment.md) | Fixed address on a trusted LAN |
-| [QNAP with OpenAI Secure MCP Tunnel](docs/secure-mcp-tunnel.md) | ChatGPT without a public inbound port |
+| Local computer or Linux server | Docker Engine and Compose v2, bound to loopback by default |
+| NAS with Docker Compose | [Check compatibility](docs/compatibility.md) before deploying |
+| ChatGPT access | [OpenAI Secure MCP Tunnel](docs/secure-mcp-tunnel.md) with an outbound connection |
+
+On a remote host, `127.0.0.1` means the server itself. Run the health check there.
+For an existing NAS installation, keep using its deployment scripts so updates retain storage and mutual TLS.
 
 ## 🐳 Quick start: build the current source
 
@@ -77,7 +80,7 @@ Prefer a prebuilt image? Follow the [published-image guide](docs/releasing.md#in
 
 ## 🗄️ Deploy on QNAP
 
-Follow the [QNAP setup guide](docs/qnap-deployment.md) to protect `.env` and bind to a fixed LAN address before running these commands.
+Using Container Station? Follow the [QNAP setup guide](docs/qnap-deployment.md) to protect `.env` and bind to a fixed LAN address before running these commands.
 
 ```sh
 ./deploy/qnap/deploy.sh mcp
@@ -86,7 +89,7 @@ Follow the [QNAP setup guide](docs/qnap-deployment.md) to protect `.env` and bin
 
 ## 🔐 Connect ChatGPT securely
 
-After [checking tunnel prerequisites](docs/secure-mcp-tunnel.md), prepare the private configuration on the NAS.
+The commands below are for the QNAP deployment kit. Check the [tunnel prerequisites](docs/secure-mcp-tunnel.md) before preparing private files on the NAS.
 
 ```sh
 ./deploy/qnap/tunnel/prepare-secrets.sh init
