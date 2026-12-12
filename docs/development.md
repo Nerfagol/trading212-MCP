@@ -14,7 +14,8 @@
 | `deploy/tunnel/` | Compose selection for the optional tunnel |
 | `deploy/qnap/` | Existing commands, private state locations and QNAP overlays |
 | `deploy/qnap/tunnel/` | Private tunnel image and its deployment files |
-| Root Compose files | General local/container defaults and optional snapshots |
+| `requirements/` | Hash-locked runtime, build and development dependencies |
+| `docker-compose.yml` | Default service. The optional overlay is in `deploy/docker/compose.snapshots.yml`. |
 
 Update the entire `deploy/` tree together. Copying only `deploy/qnap/` leaves
 the adapter without its shared modules. The scripts stop before running Compose
@@ -46,7 +47,7 @@ Create an isolated environment and install the pinned development dependencies:
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --require-hashes -r requirements-dev.txt
+python -m pip install --require-hashes -r requirements/dev.txt
 python -m pip install -e '.[dev]' --no-deps --no-build-isolation
 python -m pip check
 ```
@@ -92,18 +93,18 @@ request occurs only when a financial tool is invoked.
 
 ## Security review
 
-The committed `requirements.txt`, `requirements-build.txt`, and
-`requirements-dev.txt` lock every dependency and its artifact hashes. Docker
+The committed `requirements/runtime.txt`, `requirements/build.txt`, and
+`requirements/dev.txt` lock every dependency and its artifact hashes. Docker
 uses the runtime and build locks; CI installs the development lock. Regenerate
 all three together on Python 3.12/Linux after changing `pyproject.toml`:
 
 ```bash
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -o requirements.txt pyproject.toml
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url --build-deps-for wheel --only-build-deps -o requirements-build.txt pyproject.toml
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -c requirements.txt -c requirements-build.txt --build-deps-for editable --extra dev -o requirements-dev.txt pyproject.toml
-pip-audit --strict --disable-pip -r requirements.txt
-pip-audit --strict --disable-pip -r requirements-build.txt
-pip-audit --strict --disable-pip -r requirements-dev.txt
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -o requirements/runtime.txt pyproject.toml
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url --build-deps-for wheel --only-build-deps -o requirements/build.txt pyproject.toml
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -c requirements/runtime.txt -c requirements/build.txt --build-deps-for editable --extra dev -o requirements/dev.txt pyproject.toml
+pip-audit --strict --disable-pip -r requirements/runtime.txt
+pip-audit --strict --disable-pip -r requirements/build.txt
+pip-audit --strict --disable-pip -r requirements/dev.txt
 ```
 
 Use a fresh virtual environment when replacing an old installation so unused,

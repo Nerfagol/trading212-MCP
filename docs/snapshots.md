@@ -50,7 +50,7 @@ stop the affected process rather than writing potentially sensitive diagnostics.
 For local Docker, use the same directory preparation and:
 
 ```sh
-docker compose -f docker-compose.yml -f docker-compose.snapshots.yml up -d --build
+docker compose -f docker-compose.yml -f deploy/docker/compose.snapshots.yml up -d --build
 ```
 
 For updates, run `./deploy/qnap/update.sh snapshots`. The `mcp` and `all` script
