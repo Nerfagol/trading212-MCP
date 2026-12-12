@@ -1,9 +1,11 @@
-FROM ghcr.io/openai/tunnel-client:0.0.21@sha256:983df88cd56d49ae3863ae52b751d106c95aba8a03783c87ac2304b4e0cd154a AS upstream
+FROM ghcr.io/openai/tunnel-client:0.0.23@sha256:6142bf2ce43d806076f2feaeb1517c526117febd68a6b458b7b9dc9d3225a1b7 AS upstream
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
-# The pinned Alpine base can lag OpenSSL security updates.
-RUN apk add --no-cache ca-certificates 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
+# The pinned Alpine base can lag security updates.
+RUN apk add --no-cache ca-certificates \
+    'busybox>=1.38.0-r9' 'busybox-binsh>=1.38.0-r9' 'ssl_client>=1.38.0-r9' \
+    'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
 
@@ -14,7 +16,7 @@ COPY deploy/qnap/tunnel/supervise.sh /usr/local/bin/tunnel-supervise
 
 LABEL org.opencontainers.image.title="Trading 212 private MCP tunnel" \
     org.opencontainers.image.source="https://github.com/Nerfagol/trading212-MCP" \
-    org.opencontainers.image.version="0.0.21"
+    org.opencontainers.image.version="0.0.23"
 
 USER 10001:10001
 ENTRYPOINT ["/bin/sh", "/usr/local/bin/tunnel-supervise"]

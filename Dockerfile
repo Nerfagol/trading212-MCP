@@ -7,8 +7,10 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /build
-# The Python base can lag Alpine security updates. Require the fixed libraries.
-RUN apk add --no-cache 'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
+# The Python base can lag Alpine security updates. Require the fixed packages.
+RUN apk add --no-cache \
+    'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+    'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
 COPY pyproject.toml README.md ./
 COPY requirements.txt requirements-build.txt ./
 COPY src ./src
@@ -36,7 +38,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
-RUN apk add --no-cache 'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
+RUN apk add --no-cache \
+    'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+    'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
 
