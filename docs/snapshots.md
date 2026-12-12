@@ -3,7 +3,7 @@
 The optional collector saves account totals and current positions on your NAS.
 The MCP service reads those files through `list_snapshots` and `get_snapshot`,
 using the same connection as the live tools. The collector and snapshot tools are
-included in the published 0.2.0 image and current source builds; collection is opt-in.
+available since 0.2.0. Collection is opt-in.
 
 ## Enable on QNAP
 
@@ -31,8 +31,8 @@ The directory must already exist; Compose will not silently create it as root.
 
 For a dedicated snapshot location and private operational logs, copy
 `deploy/qnap/storage.conf.example` to ignored `deploy/qnap/storage.conf` and set
-its two absolute directory paths. Create both directories owned by UID/GID10001
-with mode0700. This file contains paths only, never credentials. The deployment
+its two absolute directory paths. Create both directories owned by UID/GID 10001
+with mode 0700. This file contains paths only, never credentials. The deployment
 scripts load it after the protected root environment and select the log overlay
 with the snapshots overlay. Subsequent `mcp`/`all` updates retain collection when
 the collector exists. Preserve storage.conf during source updates.
@@ -40,23 +40,24 @@ the collector exists. Preserve storage.conf during source updates.
 `mcp.jsonl` records fixed lifecycle events; `collector.jsonl` records startup and
 capture success/failure. Logs contain only UTC timestamp, component and fixed
 event name: no account values, holdings, credentials, HTTP bodies or exception
-details. Each log rotates at1MiB with two retained copies and mode0600. Logs do
+details. Each log rotates at 1 MiB with two retained copies and mode 0600. Logs do
 not replace Container Station's normal console logs or perform intrusion alerting.
 If using a Public share, the private project subtree must not grant guest/other
 users access; verify NAS ACLs as well as Unix permissions before collection.
 Configured log storage must remain writable; log initialization/write failures
 stop the affected process rather than writing potentially sensitive diagnostics.
 
-For local Docker, use the same directory preparation and:
+For QNAP updates, use `./deploy/qnap/update.sh snapshots` followed by `./deploy/qnap/verify.sh snapshots`. If the collector was removed, select the snapshots target explicitly. The tunnel has its own update procedure.
+
+## Local Docker
+
+From a fresh local checkout with a protected Demo `.env`, prepare the private directory as above. Use both Compose files on every start and update.
 
 ```sh
 docker compose -f docker-compose.yml -f deploy/docker/compose.snapshots.yml up -d --build
 ```
 
-For updates, run `./deploy/qnap/update.sh snapshots`. The `mcp` and `all` script
-targets also preserve the overlay when the collector container exists. If it has
-been removed, use the explicit `snapshots` target again. When invoking Compose
-directly, always include both files. Update the independent tunnel separately.
+This command omits the QNAP mutual TLS and private logging settings. Keep using the QNAP scripts on an existing NAS.
 
 ## Schedule and gaps
 

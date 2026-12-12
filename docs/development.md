@@ -38,7 +38,7 @@ network responses in the test suite use `httpx.MockTransport`.
 - Python 3.12 or later
 - Git
 - Docker and Docker Compose v2 for container checks
-- Node.js only when using the optional MCP Inspector
+- Node.js 22+ and npm for documentation checks and the optional MCP Inspector
 
 ## Install
 
@@ -76,6 +76,16 @@ pytest tests/test_deployment_kit.py -q
 The tests cover configuration, authentication construction, Demo/Live routing,
 response parsing, pagination, errors, MCP calls, health, redaction, and the
 absence of a write surface.
+
+Run the Compose matrix with synthetic credentials and check Markdown, links and diagrams from the repository root.
+
+```sh
+python tests/check_compose.py
+checks=$(mktemp -d)
+cp tests/package.json tests/package-lock.json tests/check-docs.mjs "$checks/"
+npm ci --prefix "$checks" --ignore-scripts --no-audit --no-fund
+node "$checks/check-docs.mjs"
+```
 
 ## Inspect MCP tools
 

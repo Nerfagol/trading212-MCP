@@ -12,7 +12,7 @@ Choose the host first. ChatGPT connectivity is an optional second step.
 ## First run on a new host
 
 1. Check that `docker version` can reach the engine and `docker compose version` reports Compose v2. A container UI alone does not establish compatibility.
-2. Use the [quick start](../README.md#-quick-start-build-the-current-source) from the repository root with protected Demo credentials. Before starting, run `docker compose config --quiet` to validate without printing expanded secrets.
+2. Use the [quick start](../README.md#quick-start) from the repository root with protected Demo credentials. Before starting, run `docker compose config --quiet` to validate without printing expanded secrets.
 3. Run the health check on the Docker host. Check `docker compose port trading212-mcp 8000` for the expected loopback binding. A successful health check does not verify broker access.
 4. Use a trusted local MCP client to discover the tools and request Demo cash. See [configuration](configuration.md) before enabling LAN access.
 
