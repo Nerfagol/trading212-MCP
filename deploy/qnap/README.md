@@ -48,6 +48,8 @@ Select only one service when required:
 
 ## Update
 
+Before an image-only update, run `sh deploy/qnap/rollback.sh save` from the project root while the known-good service is running. For recovery use `sh deploy/qnap/rollback.sh restore`. Read [the prerequisites and limits](../../docs/qnap-deployment.md#update) first. The tunnel is separate.
+
 Use [native mutual TLS](../../docs/qnap-deployment.md#mutual-tls-on-the-nas) to
 require trusted client certificates on the existing MCP listener. Preserve the
 private `mtls.enabled` marker and certificate directories across updates.
