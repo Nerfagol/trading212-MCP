@@ -19,5 +19,10 @@ compose_mcp() {
     if [ -f "$SCRIPT_DIR/storage.conf" ]; then
         set -- --env-file "$SCRIPT_DIR/storage.conf" "$@"
     fi
+    for arg in "$@"; do
+        case "$arg" in
+            *.yml|*.yaml) [ -s "$arg" ] || { echo "Missing Compose file: $arg" >&2; exit 1; } ;;
+        esac
+    done
     "$DOCKER" compose --env-file "$PROJECT_DIR/.env" "$@"
 }
