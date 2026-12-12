@@ -8,7 +8,10 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_NAME = "io.github.nerfagol/trading212-mcp"
-REGISTRY_IMAGE = "ghcr.io/nerfagol/trading212-mcp:0.2.2"
+REGISTRY_IMAGE = (
+    "ghcr.io/nerfagol/trading212-mcp@"
+    "sha256:41ab41abe8f3888585f4711e17afe8941c7bd54f5809f61459f26aef13988183"
+)
 EXPECTED_TOOLS = {
     "get_account",
     "get_cash",
