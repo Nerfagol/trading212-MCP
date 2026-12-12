@@ -34,30 +34,12 @@ for the exact tool surface.
 
 ## Architecture
 
-```text
-ChatGPT or another supported OpenAI product
-                      |
-           OpenAI tunnel control plane
-                      |
-       outbound HTTPS polling/responses
-                      |
-           tunnel-client on QNAP --------+
-                                         |
-Trusted LAN MCP client ------------------+
-                                         |
-                      LAN-only Streamable HTTP
-                                         |
-                  /mcp  Trading 212 MCP server  /health
-                                         |
-                        fixed GET-only API client
-                                         |
-                         Trading 212 Public API
-```
+See [the request flow and trust boundaries](architecture.md) for local clients, the outbound tunnel and optional snapshot storage.
 
-The MCP server uses stateless JSON Streamable HTTP. A trusted LAN client can
-connect directly. The optional OpenAI Secure MCP Tunnel connects outbound from
-QNAP and forwards requests to the same private `/mcp` endpoint without exposing
-port 8000 publicly.
+A trusted client connects directly to the private `/mcp` endpoint. For ChatGPT,
+the tunnel-client on QNAP initiates outbound HTTPS to the OpenAI tunnel control plane.
+It forwards requests to the same LAN-only Streamable HTTP listener. Keep port 8000
+private. A direct Python launch defaults to loopback. See [listener settings](configuration.md#run-from-source).
 
 ## Credentials and errors
 

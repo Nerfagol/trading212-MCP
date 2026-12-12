@@ -200,35 +200,28 @@ sensitive financial data and do not place them in logs, issue reports, or CI.
 
 ## Update
 
-Before updating, optionally preserve the current MCP image locally:
+Refresh the complete source checkout, including `deploy/` and `requirements/`. Keep the current containers running and preserve private files. For an image-only update with unchanged settings, save a recovery point before building.
 
 ```sh
-docker image tag trading212-mcp:local trading212-mcp:rollback
-```
-
-Then update one target:
-
-```sh
+sh deploy/qnap/rollback.sh save
 ./deploy/qnap/update.sh mcp
-./deploy/qnap/update.sh tunnel
-./deploy/qnap/update.sh all
-./deploy/qnap/verify.sh all
 ```
 
-Both paths build with `--pull`. The tunnel image copies the official client
-binary from a pinned upstream image into a pinned Alpine base; optional helpers
-are excluded. See [tunnel image controls](secure-mcp-tunnel.md#compose-security-controls).
-Neither path runs `down`, removes data, or prunes Docker resources.
+Run `./deploy/qnap/verify.sh mcp` once healthy, or `./deploy/qnap/verify.sh snapshots` when collection is enabled. For the separate tunnel use `./deploy/qnap/update.sh tunnel` and `./deploy/qnap/verify.sh tunnel`. The `all` target updates both projects.
 
 ## Roll back the MCP image
 
-If a new MCP build fails verification and the rollback tag exists:
+If the MCP update fails, keep the same checkout, Docker Compose version and private settings used for the save. Do not run a bare Compose restart. Run the following from the repository root.
 
 ```sh
-docker image tag trading212-mcp:rollback trading212-mcp:local
-docker compose --env-file .env -f docker-compose.yml up -d --no-build --force-recreate
-./deploy/qnap/verify.sh mcp
+sh deploy/qnap/rollback.sh restore
 ```
+
+The save step verifies the running service, tags its image ID locally and writes configuration fingerprints under `deploy/qnap/secrets/`. A new save replaces the previous recovery point. Keep the backup tag until the update is verified.
+
+Restore checks the saved tag and Compose hashes before replacing containers. It retains the selected TLS, snapshot and logging overlays, waits for health and runs verification. It never rebuilds or pulls. If configuration changed, stop and recover the original settings. Do not remove the TLS marker. This procedure requires Compose support for `config --hash`, `up --wait` and `--wait-timeout`.
+
+This is an image rollback only. It does not restore source files, credentials, certificates, historical data or the separate tunnel. Back up private state separately. Do not use it to migrate settings or roll back across incompatible storage versions.
 
 Changing either pinned tunnel input is a reviewed source change. Restore the
 tunnel Dockerfile and Compose configuration from the same reviewed revision,

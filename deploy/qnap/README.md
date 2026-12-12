@@ -1,5 +1,7 @@
 # QNAP Deployment Kit
 
+Update the complete source tree, including all of `deploy/`. The commands below load shared modules outside `deploy/qnap/`. Keep existing credentials, certificates and storage settings in place.
+
 This directory contains sanitized operations for the Trading 212 read-only MCP
 server and optional OpenAI Secure MCP Tunnel. It contains no credentials,
 tunnel identity, deployed NAS address, or financial data.
@@ -45,6 +47,8 @@ Select only one service when required:
 ```
 
 ## Update
+
+Before an image-only update, run `sh deploy/qnap/rollback.sh save` from the project root while the known-good service is running. For recovery use `sh deploy/qnap/rollback.sh restore`. Read [the prerequisites and limits](../../docs/qnap-deployment.md#update) first. The tunnel is separate.
 
 Use [native mutual TLS](../../docs/qnap-deployment.md#mutual-tls-on-the-nas) to
 require trusted client certificates on the existing MCP listener. Preserve the

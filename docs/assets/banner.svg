@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 332" role="img" aria-labelledby="title desc">
+  <title id="title">Trading 212 MCP Server</title>
+  <desc id="desc">Read-only portfolio access for AI assistants. The ring illustrates the fictional cash example below.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#071422"/><stop offset="1" stop-color="#0d2d42"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.3" fill="#9fe9ff" opacity=".22"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="332" rx="18" fill="url(#bg)"/>
+  <rect x="800" width="390" height="332" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f4f9ff">
+    <text x="55" y="83" font-size="28" font-weight="bold" letter-spacing="3" fill="#68ead4">SELF-HOSTED / READ-ONLY</text>
+    <text x="52" y="182" font-size="69" font-weight="bold" letter-spacing="-2">Trading 212 <tspan fill="#68ead4">MCP</tspan> Server</text>
+    <text x="54" y="259" font-size="40" fill="#d3e6f3">Portfolio data for AI assistants</text>
+  </g>
+  <g transform="translate(994 166) scale(1)">
+    <g fill="none" stroke-width="35" transform="rotate(-90)">
+      <circle r="105" stroke="#65ead4" stroke-dasharray="489 171"/>
+      <circle r="105" stroke="#79abff" stroke-dasharray="126 534" transform="rotate(270)"/>
+      <circle r="105" stroke="#ffca79" stroke-dasharray="27 633" transform="rotate(342)"/>
+    </g>
+    <path d="M-65 31 L-28 -5 L4 12 L56 -37" fill="none" stroke="#f4f9ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="56" cy="-37" r="10" fill="#f4f9ff"/>
+  </g>
+</svg>

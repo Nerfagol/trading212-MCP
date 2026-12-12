@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
@@ -383,14 +384,15 @@ app = create_app(mcp)
 
 
 def main() -> None:
-    """Run the ASGI application on the container's fixed port."""
+    """Bind to loopback unless the caller explicitly selects another IPv4 address."""
     log: OperationalLog | None = None
     try:
         options = server_options(os.environ)
         log_root = os.environ.get("T212_LOG_DIR", "")
         log = OperationalLog("mcp", Path(log_root) if log_root else None)
         log.emit("starting")
-        uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info", **options)
+        host = str(ipaddress.IPv4Address(os.environ.get("MCP_LISTEN_HOST", "127.0.0.1")))
+        uvicorn.run(app, host=host, port=8000, log_level="info", **options)
         log.emit("stopped")
     except (ValueError, OSError):
         raise SystemExit("MCP listener configuration failed") from None

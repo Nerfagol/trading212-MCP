@@ -24,6 +24,7 @@ official [API key instructions](https://helpcentre.trading212.com/hc/en-us/artic
 | `T212_API_KEY` | yes | none | Trading 212 API key identifier |
 | `T212_API_SECRET` | yes | none | Trading 212 API secret |
 | `T212_ENV` | no | `demo` | Trading 212 environment: `demo` or `live` |
+| `MCP_LISTEN_HOST` | Python process | `127.0.0.1` from source | IPv4 listener. The Docker image sets `0.0.0.0` internally. |
 | `MCP_BIND_ADDRESS` | Compose only | `127.0.0.1` | Host address where Docker publishes port 8000 |
 | `MCP_PORT` | Compose only | `8000` | Published host port |
 | `MCP_ALLOWED_HOSTS` | no | local and container hosts | Comma-separated MCP Host-header allowlist |
@@ -103,8 +104,9 @@ set +a
 python -m trading212_mcp.server
 ```
 
-The application listens on container/process port 8000. Use Docker's published
-host address or a host firewall to define which machines can reach it.
+Running from source listens on `127.0.0.1:8000` by default. To opt in to LAN access, set `MCP_LISTEN_HOST` to a specific trusted interface IPv4 address and review access controls first. `MCP_BIND_ADDRESS` only affects Compose port publishing.
+
+The Docker image sets `MCP_LISTEN_HOST=0.0.0.0` inside its network namespace. Compose still publishes on host loopback by default. Keep the internal listener unchanged in Docker.
 
 ## Network binding and request validation
 
