@@ -4,7 +4,7 @@ All examples use fictional data. The server returns structured fields. The MCP c
 
 ## How much cash is available to trade?
 
-Call [`get_cash`](mcp-tools.md#get_cash) with no arguments.
+Call [`get_cash`](mcp-tools.md#get_cash) with no arguments. [Download the synthetic response](../examples/cash.json).
 
 ```json
 {

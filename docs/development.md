@@ -7,12 +7,23 @@
 | `src/trading212_mcp/` | Python package, fixed GET-only client and MCP tools |
 | `tests/` | Mocked API, transport, storage and security regressions |
 | `docs/` | User configuration, security and operator guides |
-| `deploy/qnap/` | NAS scripts and QNAP-specific Compose overlays |
+| `docs/assets/` | README graphics and repository preview |
+| `examples/` | Synthetic tool responses for offline use |
+| `deploy/docker/` | Compose selection for the server and snapshot collector |
+| `deploy/nas/` | Shared checks for NAS deployments |
+| `deploy/tunnel/` | Compose selection for the optional tunnel |
+| `deploy/qnap/` | Existing commands, private state locations and QNAP overlays |
 | `deploy/qnap/tunnel/` | Private tunnel image and its deployment files |
 | Root Compose files | General local/container defaults and optional snapshots |
 
-`compose-common.sh` shares Compose selection for mTLS and storage across the NAS
-scripts. Keep persistent `snapshots` and `logs` in dedicated private host folders;
+Update the entire `deploy/` tree together. Copying only `deploy/qnap/` leaves
+the adapter without its shared modules. The scripts stop before running Compose
+if a required module is missing. No existing NAS paths need to change.
+The platform adapter sets `SCRIPT_DIR`, `PROJECT_DIR`, `TUNNEL_DIR` and `DOCKER`
+before loading the shared shell functions. Run the documented entry points
+instead of executing these modules directly.
+
+Keep persistent `snapshots` and `logs` in dedicated private host folders;
 host-specific paths, credentials, certificates and deployment markers remain
 ignored local state. Do not move live data as part of source-only reorganization.
 Python wheels contain application code; source archives also contain sanitized
