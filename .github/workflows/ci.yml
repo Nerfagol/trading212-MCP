@@ -52,6 +52,16 @@ jobs:
       - name: Test
         run: pytest
 
+      - name: Validate Compose configurations with synthetic inputs
+        run: python tests/check_compose.py
+
+      - name: Check Markdown, relative links and Mermaid
+        run: |
+          checks=$(mktemp -d)
+          cp tests/package.json tests/package-lock.json tests/check-docs.mjs "$checks/"
+          npm ci --prefix "$checks" --ignore-scripts --no-audit --no-fund
+          node "$checks/check-docs.mjs"
+
       - name: Build Python package
         run: python -m build --no-isolation
 
