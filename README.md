@@ -56,7 +56,7 @@ Start with Demo credentials before connecting a Live account.
 | ChatGPT access | [OpenAI Secure MCP Tunnel](docs/secure-mcp-tunnel.md) with an outbound connection |
 
 On a remote host, `127.0.0.1` means the server itself. Run the health check there.
-For an existing NAS installation, keep using its deployment scripts so updates retain storage and mutual TLS.
+For an existing QNAP installation, keep using its deployment scripts so updates retain storage and mutual TLS.
 
 ## 🐳 Quick start: build the current source
 
@@ -125,6 +125,8 @@ The [snapshot collector](docs/snapshots.md) saves totals and positions every fou
 | `get_snapshot` | Saved summary and paginated positions |
 
 ## 📚 Documentation
+
+[Browse the guides](docs/README.md) · [Repository layout](docs/development.md#repository-layout)
 
 - [Configuration](docs/configuration.md) · [QNAP commands](deploy/qnap/README.md) · [Snapshots](docs/snapshots.md)
 - [Development and MCP Inspector](docs/development.md) · [Releases](docs/releasing.md) · [Directory submissions](docs/directory-submissions.md)
