@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+  <title id="title">Trading 212 MCP Server</title>
+  <desc id="desc">Self-hosted, read-only access. Three data channels converge at a single endpoint.</desc>
+  <defs>
+    <linearGradient id="bg"><stop stop-color="#091523"/><stop offset="1" stop-color="#102d3b"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.4" fill="#98d9e8" opacity=".22"/></pattern>
+  </defs>
+  <rect width="1200" height="260" rx="20" fill="url(#bg)"/>
+  <rect x="784" width="410" height="260" fill="url(#grid)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="79" font-size="21" font-weight="bold" letter-spacing="4" fill="#65ead4">SELF-HOSTED  /  READ-ONLY</text>
+    <text x="52" y="174" font-size="62" font-weight="bold" letter-spacing="-2" fill="#f4f9ff">Trading 212 <tspan fill="#65ead4">MCP</tspan> Server</text>
+  </g>
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M852 58H930C990 58 964 130 1036 130H1092" stroke="#67e8d4"/>
+    <path d="M852 202H930C990 202 964 130 1036 130H1092" stroke="#659dff"/>
+    <path d="M852 130H1092" stroke="#cef8fa"/>
+    <circle cx="852" cy="58" r="12" stroke="#67e8d4" fill="#102939"/>
+    <circle cx="852" cy="130" r="12" stroke="#cef8fa" fill="#102939"/>
+    <circle cx="852" cy="202" r="12" stroke="#659dff" fill="#102939"/>
+    <circle cx="1092" cy="130" r="30" stroke="#cef8fa" fill="#102939"/>
+    <circle cx="1092" cy="130" r="11" fill="#67e8d4"/>
+  </g>
+</svg>
