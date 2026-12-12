@@ -1,111 +1,71 @@
 # ![Trading 212 MCP Server – self-hosted, read-only access](docs/assets/banner.svg)
 
-[![CI](https://github.com/Nerfagol/trading212-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerfagol/trading212-MCP/actions/workflows/ci.yml) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/License-MIT-2F855A.svg)](LICENSE)
+[![CI](https://github.com/Nerfagol/trading212-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerfagol/trading212-MCP/actions/workflows/ci.yml) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/License-MIT-2F855A.svg)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/Nerfagol/trading212-MCP)](https://github.com/Nerfagol/trading212-MCP/releases/latest)
 
-Ask ChatGPT or another Model Context Protocol (MCP) client about your Trading 212 Invest account or Stocks ISA. This self-hosted server can read your account but cannot trade.
+Ask ChatGPT or another Model Context Protocol (MCP) client about your Trading 212 Invest account or Stocks ISA. This self-hosted server gives you **read-only** access to your portfolio, cash and dividends.
 
-[Quick start](#-quick-start-build-the-current-source) · [Examples](docs/examples.md) · [Tool reference](docs/mcp-tools.md) · [Security](docs/security.md) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) · [Deployment](#deployment) · [Tools](#available-tools) · [Security](#security) · [Guides](docs/README.md)
 
-## 📊 What this gives you
+## Example
 
-Check available cash, review orders and dividends, or compare two saved portfolio snapshots. Your MCP client is the interface. This is not a browser dashboard.
-
-## 💬 Example questions
-
-> **How much cash is available to trade, and where is the rest?**
+> **How much cash is available to trade?**
 >
-> **£750** is available to trade. The remaining £250 is split between pending orders and Pies.
+> £750 is available. Pending orders reserve £200 and Pies hold £50.
 
-![Synthetic breakdown showing £750 available, £200 reserved for orders and £50 in Pies.](docs/assets/cash.svg)
+![Fictional cash breakdown. £750 available, £200 reserved, £50 in Pies.](docs/assets/cash.svg)
 
-*Fictional example using [`get_cash`](docs/examples.md). All amounts are synthetic.*
+[See the synthetic tool response](docs/examples.md) or try “Give me an account summary with open positions” and “Show recent transactions and dividends”.
 
-- Give me an account summary and list open positions by value.
-- Which transactions were deposits? How much did I receive in dividends?
+## Quick start
 
-## 🔒 Read-only by design
+For a new local installation, use Git, Docker Engine and Compose v2. Start with Demo credentials before connecting a Live account.
 
-**Read-only by construction.** The server makes only allowlisted GET requests to Trading 212.
-It cannot buy, sell, place, create, cancel, update, or modify orders.
-
-**API keys stay on your server.** The model never receives your Trading 212 credentials.
-Your client does receive sensitive financial data. Keep results out of public chats, issues and logs.
-
-```mermaid
-flowchart LR
-    A[ChatGPT] --> B[OpenAI Secure MCP Tunnel]
-    B --> S[Trading 212 MCP server]
-    C[Local MCP client] --> S
-    S -->|GET only| D[Trading 212 API]
-```
-
-The optional tunnel opens an outbound connection from your network.
-See [how requests and credentials travel](docs/architecture.md).
-
-## ✅ What to expect
-
-Fourteen read-only tools return structured account data. History tools return one page per call.
-Start with Demo credentials before connecting a Live account.
-
-## 🚀 Choose your deployment
-
-| Environment | Start here |
-| --- | --- |
-| Local computer or Linux server | Docker Engine and Compose v2, bound to loopback by default |
-| NAS with Docker Compose | [Check compatibility](docs/compatibility.md) before deploying |
-| ChatGPT access | [OpenAI Secure MCP Tunnel](docs/secure-mcp-tunnel.md) with an outbound connection |
-
-On a remote host, `127.0.0.1` means the server itself. Run the health check there.
-For an existing QNAP installation, keep using its deployment scripts so updates retain storage and mutual TLS.
-
-## 🐳 Quick start: build the current source
-
-Prerequisites: Git, Docker Engine, Docker Compose v2, and Trading 212 Demo API
-credentials.
-
-```bash
+```sh
 git clone https://github.com/Nerfagol/trading212-MCP.git
 cd trading212-MCP
 cp .env.example .env
 chmod 600 .env
-# Edit .env. Start with a Demo key and T212_ENV=demo.
+```
+
+Enter your Demo key and secret in [`.env`](docs/configuration.md) and keep `T212_ENV=demo`.
+
+```sh
 docker compose up -d --build
 curl --fail --silent http://127.0.0.1:8000/health
 ```
 
-Connect your client to `http://127.0.0.1:8000/mcp`. The health check verifies the server without contacting Trading 212. Ask for available cash to test Demo access.
+Expect `{"status":"ok"}`. This checks the server without contacting Trading 212. Connect your MCP client to `http://127.0.0.1:8000/mcp` and ask about cash to verify Demo access.
 
-[Compose defaults](docs/configuration.md) include loopback binding, a non-root user, a read-only filesystem, dropped capabilities and `no-new-privileges`.
-Prefer a prebuilt image? Follow the [published-image guide](docs/releasing.md#install-the-published-image).
+## Deployment
 
-## 🗄️ Deploy on QNAP
+| Environment | Where to start |
+| --- | --- |
+| Local Docker or Linux server | [Build from source](#quick-start) or [use a published image](docs/releasing.md#install-the-published-image). Loopback means the Docker host itself. |
+| NAS with Docker Compose | [Check compatibility](docs/compatibility.md). For QNAP Container Station, follow the [setup guide](docs/qnap-deployment.md). |
+| ChatGPT | [OpenAI Secure MCP Tunnel](docs/secure-mcp-tunnel.md) uses an outbound connection. Keep port 8000 private. |
 
-Using Container Station? Follow the [QNAP setup guide](docs/qnap-deployment.md) to protect `.env` and bind to a fixed LAN address before running these commands.
+**Existing QNAP installations** should use the [deployment commands](deploy/qnap/README.md) to retain mutual TLS and storage settings. [Save a rollback point](docs/qnap-deployment.md#update) before updating.
 
-```sh
-./deploy/qnap/deploy.sh mcp
-./deploy/qnap/verify.sh mcp
+## Security
+
+**Read-only by construction.** The server makes only allowlisted GET requests to Trading 212. It cannot buy, sell, place, create, cancel, update, or modify orders.
+
+**API keys stay on your server.** The model never receives your Trading 212 credentials. Your client receives sensitive financial data. Keep responses out of public chats, logs and issues.
+
+```mermaid
+flowchart LR
+    A[ChatGPT] -->|MCP| B[Secure MCP Tunnel]
+    B -->|Private MCP| S[MCP server]
+    C[Local client] -->|MCP| S
+    S -->|GET only| D[Trading 212 API]
+    S -->|Read only| E[(Optional snapshots)]
 ```
 
-## 🔐 Connect ChatGPT securely
+The default Compose service uses a non-root user, a read-only filesystem, dropped capabilities and `no-new-privileges`. Review [data flow](docs/architecture.md) and [security controls](docs/security.md) before enabling network access.
 
-The commands below are for the QNAP deployment kit. Check the [tunnel prerequisites](docs/secure-mcp-tunnel.md) before preparing private files on the NAS.
+## Available tools
 
-```sh
-./deploy/qnap/tunnel/prepare-secrets.sh init
-# Populate the protected files without putting values in shell history.
-./deploy/qnap/tunnel/prepare-secrets.sh lock
-./deploy/qnap/deploy.sh tunnel
-./deploy/qnap/verify.sh tunnel
-```
-
-Keep port 8000 private. Enable [mutual TLS](docs/qnap-deployment.md#mutual-tls-on-the-nas) to restrict access to trusted client certificates.
-
-## Optional snapshots
-
-The [snapshot collector](docs/snapshots.md) saves totals and positions every four hours. It cannot backfill earlier history. Only the collector writes to storage.
-
-## 🧰 MCP tools
+Fourteen read-only tools return structured account data to your MCP client. This is not a browser dashboard. History calls return one page at a time. [Tool arguments and examples](docs/mcp-tools.md).
 
 | Tool | What it reads |
 | --- | --- |
@@ -124,33 +84,10 @@ The [snapshot collector](docs/snapshots.md) saves totals and positions every fou
 | `list_snapshots` | Saved capture times and account totals |
 | `get_snapshot` | Saved summary and paginated positions |
 
-## 📚 Documentation
+## Documentation
 
-[Browse the guides](docs/README.md) · [Repository layout](docs/development.md#repository-layout)
+[All guides](docs/README.md) · [Snapshots](docs/snapshots.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-- [Configuration](docs/configuration.md) · [QNAP commands](deploy/qnap/README.md) · [Snapshots](docs/snapshots.md)
-- [Development and MCP Inspector](docs/development.md) · [Releases](docs/releasing.md) · [Directory submissions](docs/directory-submissions.md)
+The official [Trading 212 agent-skills project](https://github.com/trading212-labs/agent-skills) includes trading actions. This server does not import or depend on agent-skills.
 
-## Official resources
-
-- [Trading 212 Public API](https://docs.trading212.com/api)
-- [Trading 212 agent-skills repository](https://github.com/trading212-labs/agent-skills)
-- [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk)
-- [Official MCP Registry](https://modelcontextprotocol.io/registry/about)
-- [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
-- [Connect an MCP server to ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt)
-
-The official Trading 212 agent-skills repository informed the API research for
-this project. It includes trading actions. This project does not import or depend on agent-skills
-and intentionally implements only allowlisted GET operations.
-
-## Disclaimer
-
-This independent project is not affiliated with or endorsed by Trading 212.
-Trading 212 names are used only to describe interoperability. This software is
-not financial advice. Review its source, permissions, and network boundary
-before connecting an account.
-
-## License
-
-Licensed under the [MIT License](LICENSE).
+This independent project is not affiliated with or endorsed by Trading 212. It does not provide financial advice.

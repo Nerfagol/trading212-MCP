@@ -55,6 +55,8 @@ RUN python -m pip install --no-index --find-links=/wheels --require-hashes \
     && rm -rf /usr/local/lib/python*/ensurepip /wheels /tmp/requirements.txt
 
 USER 10001:10001
+# Docker publishes this internal listener on the host address selected by Compose.
+ENV MCP_LISTEN_HOST=0.0.0.0
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
