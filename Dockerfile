@@ -12,11 +12,11 @@ RUN apk add --no-cache \
     'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
     'krb5-libs>=1.22.3-r0' 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
 COPY pyproject.toml README.md ./
-COPY requirements.txt requirements-build.txt ./
+COPY requirements/runtime.txt requirements/build.txt ./requirements/
 COPY src ./src
-RUN python -m pip install --require-hashes -r requirements-build.txt \
+RUN python -m pip install --require-hashes -r requirements/build.txt \
     && python -m pip download --require-hashes --only-binary=:all: \
-       --dest /wheels -r requirements.txt \
+       --dest /wheels -r requirements/runtime.txt \
     && python -m pip wheel --no-build-isolation --no-deps --wheel-dir /wheels .
 
 FROM python:3.15-alpine3.24 AS runtime
@@ -45,7 +45,7 @@ RUN apk add --no-cache \
     && adduser -S -D -H -u 10001 -G app app
 
 COPY --from=builder /wheels /wheels
-COPY --from=builder /build/requirements.txt /tmp/requirements.txt
+COPY --from=builder /build/requirements/runtime.txt /tmp/requirements.txt
 # Remove pip and its ensurepip bootstrap copy after installing the locked wheels.
 RUN python -m pip install --no-index --find-links=/wheels --require-hashes \
        -r /tmp/requirements.txt \
