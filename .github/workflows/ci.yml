@@ -89,9 +89,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=image-${{ matrix.architecture }}
 
       - name: Block all high and critical runtime vulnerabilities
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         with:
-          version: v0.76.1
+          version: v0.77.0
           image-ref: trading212-mcp:ci
           scanners: vuln
           severity: HIGH,CRITICAL
@@ -113,9 +113,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=tunnel-${{ matrix.architecture }}
 
       - name: Block all high and critical tunnel vulnerabilities
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         with:
-          version: v0.76.1
+          version: v0.77.0
           image-ref: trading212-tunnel:ci
           scanners: vuln
           severity: HIGH,CRITICAL
