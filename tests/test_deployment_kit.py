@@ -243,7 +243,7 @@ def test_snapshot_target_includes_overlay_and_only_project_services(
                    env=env, check=True)
     calls = log.read_text().splitlines()
     assert calls
-    assert all("docker-compose.snapshots.yml" in call for call in calls)
+    assert all("deploy/docker/compose.snapshots.yml" in call for call in calls)
     assert calls[-1].endswith("trading212-mcp trading212-snapshots")
 
 

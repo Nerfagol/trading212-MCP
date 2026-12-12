@@ -191,8 +191,8 @@ def test_release_version_and_python_package_metadata_are_consistent() -> None:
 
 
 def test_repository_policy_and_submission_material_are_present() -> None:
-    security = read("SECURITY.md")
-    contributing = read("CONTRIBUTING.md")
+    security = read(".github/SECURITY.md")
+    contributing = read(".github/CONTRIBUTING.md")
     pull_request = read(".github/pull_request_template.md")
     releasing = read("docs/releasing.md")
     submissions = read("docs/directory-submissions.md")
