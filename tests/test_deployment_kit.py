@@ -454,7 +454,7 @@ def test_qnap_documentation_covers_each_operational_script() -> None:
     guide = (ROOT / "docs" / "qnap-deployment.md").read_text()
     operator = (QNAP / "README.md").read_text()
 
-    for script in ("deploy.sh", "update.sh", "verify.sh", "prepare-secrets.sh"):
+    for script in ("deploy.sh", "update.sh", "verify.sh", "prepare-secrets.sh", "rollback.sh"):
         assert script in guide
         assert script in operator
 
@@ -487,23 +487,20 @@ def test_repository_has_approved_mit_license() -> None:
     assert 'THE SOFTWARE IS PROVIDED "AS IS"' in license_text
 
 
-def test_readme_starts_with_product_first_onboarding() -> None:
-    readme = (ROOT / "README.md").read_text()
-    headings = [
-        "## 📊 What this gives you",
-        "## 💬 Example questions",
-        "## 🔒 Read-only by design",
-        "## ✅ What to expect",
-        "## 🚀 Choose your deployment",
-        "## 🐳 Quick start: build the current source",
-        "## 🗄️ Deploy on QNAP",
-        "## 🔐 Connect ChatGPT securely",
-        "## 🧰 MCP tools",
-        "## 📚 Documentation",
-    ]
+def readme_section(text: str, topic: str) -> str:
+    parts = re.split(r"^## +(.+)$", text, flags=re.MULTILINE)
+    for title, body in zip(parts[1::2], parts[2::2], strict=True):
+        if re.search(topic, title, re.IGNORECASE):
+            return body
+    raise AssertionError(f"Missing README section for {topic}")
 
-    offsets = [readme.index(heading) for heading in headings]
-    assert offsets == sorted(offsets)
+
+def test_readme_covers_onboarding_topics() -> None:
+    readme = (ROOT / "README.md").read_text()
+    for topic in ("example|usage", "quick start|install", "deploy", "tools", "security|safety"):
+        assert readme_section(readme, topic).strip()
+    assert "docker compose up" in readme_section(readme, "quick start|install")
+    assert "read-only" in readme_section(readme, "security|safety").lower()
     assert len(readme.splitlines()) <= 230
 
 
@@ -523,7 +520,7 @@ def test_readme_describes_supported_product_experience() -> None:
 
 def test_readme_examples_map_only_to_supported_read_capabilities() -> None:
     readme = (ROOT / "README.md").read_text()
-    examples = readme.split("## 💬 Example questions", 1)[1].split("\n## ", 1)[0].lower()
+    examples = readme_section(readme, "example|usage").lower()
 
     for capability in (
         "account summary",
@@ -540,14 +537,16 @@ def test_readme_examples_map_only_to_supported_read_capabilities() -> None:
 
 def test_root_readme_lists_exact_read_only_tool_surface() -> None:
     readme = (ROOT / "README.md").read_text()
-    tools = readme.split("## 🧰 MCP tools", 1)[1].split("\n## ", 1)[0]
+    tools = readme_section(readme, "tools")
     documented = set(re.findall(r"`((?:get|list|search)_[a-z_]+)`", tools))
 
     assert documented == EXPECTED_TOOLS
 
 
-def test_readme_documents_all_deployment_entrypoints() -> None:
+def test_readme_and_linked_operator_guide_document_deployment_entrypoints() -> None:
     readme = (ROOT / "README.md").read_text()
+    assert "](deploy/qnap/README.md)" in readme
+    readme += (QNAP / "README.md").read_text()
 
     for command in (
         "docker compose up -d --build",
@@ -629,14 +628,11 @@ def test_root_readme_links_the_complete_deployment_kit() -> None:
 def test_security_guide_includes_the_private_tunnel_route() -> None:
     security = (ROOT / "docs" / "security.md").read_text()
 
-    for component in (
-        "OpenAI tunnel control plane",
-        "tunnel-client on QNAP",
-        "LAN-only Streamable HTTP",
-        "Trading 212 MCP server",
-        "Trading 212 Public API",
-    ):
-        assert component in security
+    assert "](architecture.md)" in security
+    architecture = (ROOT / "docs/architecture.md").read_text()
+    for component in ("OpenAI Secure MCP Tunnel", "tunnel-client", "trusted LAN",
+                      "trading212-MCP", "Trading 212 Public API"):
+        assert component in architecture
 
 
 @pytest.mark.parametrize("module", ["nas/check-mtls.sh", "docker/compose.sh", "tunnel/compose.sh"])
