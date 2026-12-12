@@ -7,12 +7,24 @@
 | `src/trading212_mcp/` | Python package, fixed GET-only client and MCP tools |
 | `tests/` | Mocked API, transport, storage and security regressions |
 | `docs/` | User configuration, security and operator guides |
-| `deploy/qnap/` | NAS scripts and QNAP-specific Compose overlays |
+| `docs/assets/` | README graphics and repository preview |
+| `examples/` | Synthetic tool responses for offline use |
+| `deploy/docker/` | Compose selection for the server and snapshot collector |
+| `deploy/nas/` | Shared checks for NAS deployments |
+| `deploy/tunnel/` | Compose selection for the optional tunnel |
+| `deploy/qnap/` | Existing commands, private state locations and QNAP overlays |
 | `deploy/qnap/tunnel/` | Private tunnel image and its deployment files |
-| Root Compose files | General local/container defaults and optional snapshots |
+| `requirements/` | Hash-locked runtime, build and development dependencies |
+| `docker-compose.yml` | Default service. The optional overlay is in `deploy/docker/compose.snapshots.yml`. |
 
-`compose-common.sh` shares Compose selection for mTLS and storage across the NAS
-scripts. Keep persistent `snapshots` and `logs` in dedicated private host folders;
+Update the entire `deploy/` tree together. Copying only `deploy/qnap/` leaves
+the adapter without its shared modules. The scripts stop before running Compose
+if a required module is missing. No existing NAS paths need to change.
+The platform adapter sets `SCRIPT_DIR`, `PROJECT_DIR`, `TUNNEL_DIR` and `DOCKER`
+before loading the shared shell functions. Run the documented entry points
+instead of executing these modules directly.
+
+Keep persistent `snapshots` and `logs` in dedicated private host folders;
 host-specific paths, credentials, certificates and deployment markers remain
 ignored local state. Do not move live data as part of source-only reorganization.
 Python wheels contain application code; source archives also contain sanitized
@@ -26,7 +38,7 @@ network responses in the test suite use `httpx.MockTransport`.
 - Python 3.12 or later
 - Git
 - Docker and Docker Compose v2 for container checks
-- Node.js only when using the optional MCP Inspector
+- Node.js 22+ and npm for documentation checks and the optional MCP Inspector
 
 ## Install
 
@@ -35,7 +47,7 @@ Create an isolated environment and install the pinned development dependencies:
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --require-hashes -r requirements-dev.txt
+python -m pip install --require-hashes -r requirements/dev.txt
 python -m pip install -e '.[dev]' --no-deps --no-build-isolation
 python -m pip check
 ```
@@ -65,6 +77,16 @@ The tests cover configuration, authentication construction, Demo/Live routing,
 response parsing, pagination, errors, MCP calls, health, redaction, and the
 absence of a write surface.
 
+Run the Compose matrix with synthetic credentials and check Markdown, links and diagrams from the repository root.
+
+```sh
+python tests/check_compose.py
+checks=$(mktemp -d)
+cp tests/package.json tests/package-lock.json tests/check-docs.mjs "$checks/"
+npm ci --prefix "$checks" --ignore-scripts --no-audit --no-fund
+node "$checks/check-docs.mjs"
+```
+
 ## Inspect MCP tools
 
 Start the service with safe Demo credentials, then launch the official MCP
@@ -81,18 +103,18 @@ request occurs only when a financial tool is invoked.
 
 ## Security review
 
-The committed `requirements.txt`, `requirements-build.txt`, and
-`requirements-dev.txt` lock every dependency and its artifact hashes. Docker
+The committed `requirements/runtime.txt`, `requirements/build.txt`, and
+`requirements/dev.txt` lock every dependency and its artifact hashes. Docker
 uses the runtime and build locks; CI installs the development lock. Regenerate
 all three together on Python 3.12/Linux after changing `pyproject.toml`:
 
 ```bash
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -o requirements.txt pyproject.toml
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url --build-deps-for wheel --only-build-deps -o requirements-build.txt pyproject.toml
-pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -c requirements.txt -c requirements-build.txt --build-deps-for editable --extra dev -o requirements-dev.txt pyproject.toml
-pip-audit --strict --disable-pip -r requirements.txt
-pip-audit --strict --disable-pip -r requirements-build.txt
-pip-audit --strict --disable-pip -r requirements-dev.txt
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -o requirements/runtime.txt pyproject.toml
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url --build-deps-for wheel --only-build-deps -o requirements/build.txt pyproject.toml
+pip-compile --upgrade --generate-hashes --strip-extras --allow-unsafe --no-header --no-annotate --no-emit-index-url -c requirements/runtime.txt -c requirements/build.txt --build-deps-for editable --extra dev -o requirements/dev.txt pyproject.toml
+pip-audit --strict --disable-pip -r requirements/runtime.txt
+pip-audit --strict --disable-pip -r requirements/build.txt
+pip-audit --strict --disable-pip -r requirements/dev.txt
 ```
 
 Use a fresh virtual environment when replacing an old installation so unused,

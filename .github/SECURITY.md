@@ -2,7 +2,7 @@
 
 This server handles credentials and sensitive financial account data even though
 its Trading 212 integration is strictly read-only. Review the complete
-[security design](docs/security.md) for the enforced GET allowlist, credential
+[security design](../docs/security.md) for the enforced GET allowlist, credential
 handling, network boundaries, and automated write-surface tests.
 
 ## Report a vulnerability
