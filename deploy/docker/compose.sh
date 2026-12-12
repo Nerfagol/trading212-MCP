@@ -10,7 +10,7 @@ compose_mcp() {
         if [ -f "$SCRIPT_DIR/storage.conf" ]; then
             set -- -f "$SCRIPT_DIR/docker-compose.logs.yml" "$@"
         fi
-        set -- -f "$PROJECT_DIR/docker-compose.snapshots.yml" "$@"
+        set -- -f "$PROJECT_DIR/deploy/docker/compose.snapshots.yml" "$@"
     fi
     if [ -f "$SCRIPT_DIR/mtls.enabled" ]; then
         set -- -f "$SCRIPT_DIR/docker-compose.mtls.yml" "$@"

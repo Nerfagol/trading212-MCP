@@ -1,4 +1,4 @@
-# Opt in with: docker compose -f docker-compose.yml -f docker-compose.snapshots.yml up -d
+# Opt in with: docker compose -f docker-compose.yml -f deploy/docker/compose.snapshots.yml up -d
 services:
   trading212-mcp:
     environment:
