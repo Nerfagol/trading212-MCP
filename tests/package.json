@@ -3,7 +3,7 @@
   "private": true,
   "dependencies": {
     "github-slugger": "2.0.0",
-    "jsdom": "26.1.0",
+    "jsdom": "31.3.0",
     "markdownlint": "0.38.0",
     "mermaid": "11.17.2"
   }
