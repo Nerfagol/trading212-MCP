@@ -4,7 +4,7 @@ FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25d
 
 # The pinned Alpine base can lag security updates.
 RUN apk add --no-cache ca-certificates \
-    'busybox>=1.38.0-r9' 'busybox-binsh>=1.38.0-r9' 'ssl_client>=1.38.0-r9' \
+    'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12' 'ssl_client>=1.38.0-r12' \
     'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
