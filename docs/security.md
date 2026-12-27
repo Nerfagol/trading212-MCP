@@ -111,10 +111,13 @@ Instrument and exchange metadata are cached for ten minutes per credential and
 environment; account data is never served from that cache.
 
 The tunnel project uses the same non-root, read-only, capability-free controls,
-mounts its runtime key read-only, and publishes no ports. Its local image copies
-only the official tunnel-client binary from a digest-pinned upstream image into
-a digest-pinned Alpine base, excluding the unused cloudflared helper. CI scans
-both MCP and tunnel images on amd64 and ARM64 with the same strict gate.
+mounts its runtime key read-only, and publishes no ports. A digest-pinned Go
+builder verifies the SHA-256 of the OpenAI source archive and builds the full
+client with the [patched dependencies](secure-mcp-tunnel.md#compose-security-controls).
+The build supplements upstream `go.sum` with `updates.sum` for `x/net` and its
+required `x/sys` update. The digest-pinned Alpine runtime excludes the Go
+toolchain and the optional cloudflared helper. CI scans both MCP and tunnel
+images on amd64 and ARM64 with the same strict gate.
 
 ## Network boundary
 
