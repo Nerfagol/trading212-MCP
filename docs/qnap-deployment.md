@@ -109,11 +109,12 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Set these values with a protected editor:
+Use a protected editor to enter the read-only Trading 212 key and secret
+for the selected environment and set the NAS address.
 
 ```dotenv
-T212_API_KEY=<TRADING_212_KEY_ID>
-T212_API_SECRET=<TRADING_212_SECRET>
+T212_API_KEY=<enter value>
+T212_API_SECRET=<enter value>
 T212_ENV=live
 MCP_BIND_ADDRESS=<NAS_LAN_IP>
 MCP_PORT=8000

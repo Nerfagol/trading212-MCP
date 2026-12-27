@@ -85,7 +85,7 @@ does not display their contents.
 
 Docker builds the full client from OpenAI's `tunnel-client` v0.0.23 source
 archive. It verifies the archive's SHA-256 and the Go module checksums, then
-compiles offline with `golang.org/x/net` v0.64.0 to fix CVE-2026-97044.
+compiles offline with `golang.org/x/net` v0.64.0 and OpenTelemetry v1.47.0.
 The Go builder and Alpine runtime are pinned by multi-platform digest.
 Keep `deploy/qnap/tunnel/updates.sum` alongside the Dockerfile when updating
 the deployment. A fresh build needs BuildKit with Dockerfile 1.6 or newer,

@@ -7,8 +7,16 @@ ADD --checksum=sha256:23a58f5385e044ef91611eb744ac4ea7275e76b1cf8c2de282de1665dc
 RUN tar -xzf /tmp/client.tar.gz --strip-components=1
 
 # CVE-2026-97044: x/net v0.64.0 also requires x/sys v0.50.0.
+# Keep OpenTelemetry modules aligned for CVE-2026-128085 and CVE-2026-81870.
 COPY deploy/qnap/tunnel/updates.sum /tmp/updates.sum
 RUN go mod edit -require=golang.org/x/net@v0.64.0 -require=golang.org/x/sys@v0.50.0 \
+    -require=go.opentelemetry.io/otel@v1.47.0 \
+    -require=go.opentelemetry.io/otel/log@v1.47.0 \
+    -require=go.opentelemetry.io/otel/metric@v1.47.0 \
+    -require=go.opentelemetry.io/otel/sdk@v1.47.0 \
+    -require=go.opentelemetry.io/otel/sdk/metric@v1.47.0 \
+    -require=go.opentelemetry.io/otel/trace@v1.47.0 \
+    -require=github.com/go-logr/logr@v1.4.4 -require=github.com/stretchr/testify@v1.12.1 \
     && cat /tmp/updates.sum >> go.sum \
     && go mod download \
     && go mod verify
@@ -35,7 +43,7 @@ COPY deploy/qnap/tunnel/supervise.sh /usr/local/bin/tunnel-supervise
 
 LABEL org.opencontainers.image.title="Trading 212 private MCP tunnel" \
     org.opencontainers.image.source="https://github.com/Nerfagol/trading212-MCP" \
-    org.opencontainers.image.description="Rebuilt from OpenAI sources with golang.org/x/net v0.64.0" \
+    org.opencontainers.image.description="Rebuilt from OpenAI sources with patched x/net and OpenTelemetry" \
     org.opencontainers.image.version="0.0.23"
 
 USER 10001:10001
