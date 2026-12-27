@@ -80,11 +80,26 @@ def test_tunnel_compose_enforces_runtime_security_boundary() -> None:
     assert PRIVATE_IPV4.search(compose) is None
 
 
-def test_tunnel_image_is_pinned_by_digest() -> None:
+def test_tunnel_build_pins_images_and_source_archive() -> None:
     dockerfile = (TUNNEL / "Dockerfile").read_text()
-    assert re.search(r"FROM ghcr.io/openai/tunnel-client:v?[\d.]+@sha256:[a-f0-9]{64}",
+    assert re.search(r"FROM --platform=\$BUILDPLATFORM golang:[\d.]+-alpine@sha256:[a-f0-9]{64}",
                      dockerfile)
     assert re.search(r"FROM alpine:[\d.]+@sha256:[a-f0-9]{64}", dockerfile)
+    assert re.search(r"ADD --checksum=sha256:[a-f0-9]{64}\s+", dockerfile)
+    assert "COPY --from=builder /out/tunnel-client /usr/bin/tunnel-client" in dockerfile
+
+
+def test_tunnel_build_locks_patched_go_modules() -> None:
+    dockerfile = (TUNNEL / "Dockerfile").read_text()
+    sums = (TUNNEL / "updates.sum").read_text()
+    for name, version in (("net", "v0.64.0"), ("sys", "v0.50.0")):
+        module = f"golang.org/x/{name}"
+        assert f"-require={module}@{version}" in dockerfile
+        assert f"{module} {version} h1:" in sums
+        assert f"{module} {version}/go.mod h1:" in sums
+    assert "cat /tmp/updates.sum >> go.sum" in dockerfile
+    assert "go mod verify" in dockerfile
+    assert "go build -mod=readonly" in dockerfile
 
 
 def test_tunnel_environment_example_contains_no_credentials() -> None:
@@ -96,9 +111,12 @@ def test_tunnel_environment_example_contains_no_credentials() -> None:
     assert PRIVATE_IPV4.search(example) is None
 
 
-def test_tunnel_image_version_label_matches_official_binary_source() -> None:
+def test_tunnel_image_version_label_matches_openai_source_tag() -> None:
     dockerfile = (TUNNEL / "Dockerfile").read_text()
-    source = re.search(r"FROM ghcr.io/openai/tunnel-client:v?([\d.]+)@sha256:", dockerfile)
+    source = re.search(
+        r"https://codeload\.github\.com/openai/tunnel-client/tar\.gz/refs/tags/v([\d.]+)\s",
+        dockerfile,
+    )
     label = re.search(r'org.opencontainers.image.version="([\d.]+)"', dockerfile)
     assert source is not None and label is not None
     assert label.group(1) == source.group(1)

@@ -83,14 +83,19 @@ does not display their contents.
 
 ## Compose security controls
 
-The tunnel image is assembled locally from the official `tunnel-client` binary
-and a maintained Alpine base. Both upstream images are pinned by multi-platform
-digest in `deploy/qnap/tunnel/Dockerfile`. The build requires patched OpenSSL
-libraries from Alpine. Only the official binary is copied;
-the optional `cloudflared` helper is excluded because this deployment uses direct
-OpenAI control-plane polling. Existing tunnel IDs and file-based keys are reused.
+Docker builds the full client from OpenAI's `tunnel-client` v0.0.23 source
+archive. It verifies the archive's SHA-256 and the Go module checksums, then
+compiles offline with `golang.org/x/net` v0.64.0 to fix CVE-2026-97044.
+The Go builder and Alpine runtime are pinned by multi-platform digest.
+Keep `deploy/qnap/tunnel/updates.sum` alongside the Dockerfile when updating
+the deployment. A fresh build needs BuildKit with Dockerfile 1.6 or newer,
+access to GitHub's archive server, the Go module proxy and Alpine repositories.
+
+The runtime includes the rebuilt client with its embedded admin UI and patched
+Alpine libraries. Direct polling does not require the optional `cloudflared`
+helper. Existing tunnel IDs and file-based keys are reused.
 CI builds and scans this image on amd64 and ARM64, failing on every HIGH/CRITICAL
-finding, including those without fixes. Dependabot monitors both base pins.
+finding, including those without fixes.
 
 The sanitized tunnel Compose project:
 
