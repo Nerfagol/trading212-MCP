@@ -92,9 +92,12 @@ def test_tunnel_build_pins_images_and_source_archive() -> None:
 def test_tunnel_build_locks_patched_go_modules() -> None:
     dockerfile = (TUNNEL / "Dockerfile").read_text()
     sums = (TUNNEL / "updates.sum").read_text()
-    for name, version in (("net", "v0.64.0"), ("sys", "v0.50.0")):
-        module = f"golang.org/x/{name}"
-        assert f"-require={module}@{version}" in dockerfile
+    modules = dict(re.findall(r"-require=([^@\s]+)@(v[\d.]+)", dockerfile))
+    assert modules["golang.org/x/net"] == "v0.64.0"
+    assert modules["golang.org/x/sys"] == "v0.50.0"
+    for name in ("otel", "otel/log", "otel/sdk", "otel/sdk/metric", "otel/metric", "otel/trace"):
+        assert modules[f"go.opentelemetry.io/{name}"] == "v1.47.0"
+    for module, version in modules.items():
         assert f"{module} {version} h1:" in sums
         assert f"{module} {version}/go.mod h1:" in sums
     assert "cat /tmp/updates.sum >> go.sum" in dockerfile

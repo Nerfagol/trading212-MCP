@@ -10,7 +10,7 @@ WORKDIR /build
 # The Python base can lag Alpine security updates. Require the fixed packages.
 RUN apk add --no-cache \
     'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
-    'krb5-libs>=1.22.4-r0' 'sqlite-libs>=3.54.1-r1' \
+    'krb5-libs>=1.22.4-r0' 'sqlite-libs>=3.54.1-r1' 'zlib>=1.4-r0' \
     'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
 COPY pyproject.toml README.md ./
 COPY requirements/runtime.txt requirements/build.txt ./requirements/
@@ -41,7 +41,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apk add --no-cache \
     'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
-    'krb5-libs>=1.22.4-r0' 'sqlite-libs>=3.54.1-r1' \
+    'krb5-libs>=1.22.4-r0' 'sqlite-libs>=3.54.1-r1' 'zlib>=1.4-r0' \
     'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
