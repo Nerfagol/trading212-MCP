@@ -2,8 +2,11 @@
 
 Highlights from tagged releases. Dates refer to the Git tags.
 
-## Unreleased
+## [0.2.3](https://github.com/Nerfagol/trading212-MCP/compare/v0.2.2...v0.2.3) · 2026-12-27
 
+- Updated the Python dependency locks and required patched BusyBox, Kerberos and SQLite packages in the MCP image.
+- Rebuilt the private tunnel from OpenAI's verified v0.0.23 sources with updated Go networking libraries and patched BusyBox.
+- Updated the documentation checks to use patched versions of parse5 and KaTeX.
 - Added a verified local image rollback for QNAP and a compatibility guide for NAS hosts.
 - Direct Python launches now bind to loopback. Set `MCP_LISTEN_HOST` explicitly for trusted LAN use. Docker host publishing is unchanged.
 - Updated the README, financial illustrations, synthetic examples and architecture diagram.
