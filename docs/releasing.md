@@ -10,12 +10,11 @@ version to match `pyproject.toml`.
 
 ## Current release
 
-[GitHub release 0.2.2](https://github.com/Nerfagol/trading212-MCP/releases/tag/v0.2.2)
-is a published patch release. It includes:
-
-- patched BusyBox packages for CVE-2026-140044 in the MCP and tunnel images;
-- digest-pinned OpenAI tunnel-client 0.0.23 and Alpine 3.25 for the private tunnel;
-- nine hash-locked Python dependency updates and Trivy 0.77.0 for image scans.
+[GitHub release 0.2.3](https://github.com/Nerfagol/trading212-MCP/releases/tag/v0.2.3)
+updates the Python dependency locks and requires patched BusyBox, Kerberos,
+SQLite and zlib packages in the MCP image. The optional private tunnel builds
+from verified OpenAI v0.0.23 sources with updated Go networking libraries
+and OpenTelemetry. See the [migration notes](../CHANGELOG.md) before upgrading.
 
 The fourteen read-only tools and their Trading 212 GET-only boundary are unchanged.
 Optional native mTLS, four-hour CSV history, private rotating operational logs,
@@ -24,16 +23,17 @@ The wheel, source archive and `SHA256SUMS` are attached to the release.
 
 The published GHCR image supports `linux/amd64` and `linux/arm64`. Both platform
 manifests have the expected architecture, OCI version and release commit.
-Fresh scans of both exact remote platform manifests report zero HIGH/CRITICAL
-findings, including unfixed advisories. The downloaded GitHub release assets
-match their reviewed checksums. `latest` and `0.2.2` resolve to
-the same verified multi-platform index:
+At publication, Trivy reported zero HIGH or CRITICAL findings for both
+published platform manifests, including checks for unfixed advisories.
+The downloaded GitHub release assets matched their reviewed checksums.
+The `latest` and `0.2.3` tags resolved to the same multi-platform index.
 
 ```text
-sha256:41ab41abe8f3888585f4711e17afe8941c7bd54f5809f61459f26aef13988183
+sha256:8379c48551a4f088dcc65929eaedd645674159e769d747e654883a91b6bf3f62
 ```
 
-`server.json` pins this verified 0.2.2 index. The official `mcp-publisher` validates
+The post-release `server.json` on `main` pins this verified 0.2.3 index.
+The tagged source uses the versioned image tag. The official `mcp-publisher` validates
 the metadata. No PyPI or MCP Registry publication is performed by this GitHub/GHCR
 release. Existing NAS containers are not upgraded
 automatically; preserve private credentials, TLS identities and snapshot paths
@@ -51,12 +51,12 @@ Create a private project directory and protected `.env` from the release's
 sanitized template. Start with Demo credentials. For a new local installation:
 
 ```sh
-docker pull ghcr.io/nerfagol/trading212-mcp:0.2.2
+docker pull ghcr.io/nerfagol/trading212-mcp:0.2.3
 docker run -d --name trading212-mcp --restart unless-stopped --init \
   --read-only --tmpfs /tmp:size=16m,mode=1777 \
   --cap-drop ALL --security-opt no-new-privileges \
   --env-file .env -p 127.0.0.1:8000:8000 \
-  ghcr.io/nerfagol/trading212-mcp:0.2.2
+  ghcr.io/nerfagol/trading212-mcp:0.2.3
 curl --fail --silent http://127.0.0.1:8000/health
 ```
 

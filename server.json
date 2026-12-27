@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/nerfagol/trading212-mcp:0.2.3",
+      "identifier": "ghcr.io/nerfagol/trading212-mcp@sha256:8379c48551a4f088dcc65929eaedd645674159e769d747e654883a91b6bf3f62",
       "runtimeHint": "docker",
       "runtimeArguments": [
         {
